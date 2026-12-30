@@ -1,3 +1,5 @@
+> **Audit note:** This is a concept/prototype description; the current implementation uses synthetic/local demonstration data. Sample lessons and simulated code results. No arbitrary code execution or real AI tutor. See [LABS_AUDIT.md](LABS_AUDIT.md) for verified scope.
+
 # CodeSpark - Technical Abstract
 
 ## Problem Statement

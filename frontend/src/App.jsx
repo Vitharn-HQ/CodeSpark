@@ -4,12 +4,14 @@ import { Code, Play, BookOpen, Trophy, Target, Zap, CheckCircle, AlertCircle } f
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar } from 'recharts'
 import axios from 'axios'
 
-const API_URL = 'http://localhost:8016'
+const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8016').replace(/\/$/, '')
 
 function App() {
+  const [apiError, setApiError] = useState(false)
   const [lessons, setLessons] = useState([])
   const [progress, setProgress] = useState(null)
   const [running, setRunning] = useState(false)
+  const [sampleRun, setSampleRun] = useState(null)
 
   useEffect(() => {
     fetchLessons()
@@ -21,6 +23,7 @@ function App() {
       const response = await axios.get(`${API_URL}/lessons`)
       setLessons(response.data)
     } catch (error) {
+      setApiError(true)
       console.error('Failed to fetch lessons:', error)
     }
   }
@@ -30,6 +33,7 @@ function App() {
       const response = await axios.get(`${API_URL}/progress`)
       setProgress(response.data)
     } catch (error) {
+      setApiError(true)
       console.error('Failed to fetch progress:', error)
     }
   }
@@ -37,8 +41,9 @@ function App() {
   const runCode = async () => {
     setRunning(true)
     try {
-      await axios.post(`${API_URL}/run`, { code: 'console.log("Hello World")' })
+      const response = await axios.post(`${API_URL}/run`, { code: 'console.log("Hello World")' }); setSampleRun(response.data.output || 'Sample result unavailable.')
     } catch (error) {
+      setApiError(true)
       console.error('Run failed:', error)
     } finally {
       setRunning(false)
@@ -56,6 +61,9 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0a0f] via-[#0d1117] to-[#0a0a0f]">
+      <div className="demo-notice" role="status" aria-live="polite"><strong>Local demo · synthetic data.</strong> Sample lessons and simulated code results. No arbitrary code execution or real AI tutor.</div>
+      {apiError && <div className="demo-notice" role="alert">Local API unavailable or request failed. Start the documented backend and retry. <button type="button" onClick={() => window.location.reload()}>Retry</button>
+          {sampleRun && <p role="status">Simulated output: {String(sampleRun)}</p>}</div>}
       {/* Header */}
       <motion.header
         initial={{ y: -100, opacity: 0 }}
@@ -140,7 +148,7 @@ function App() {
             ) : (
               <>
                 <Play className="w-5 h-5" />
-                Run Code
+                Run Sample
               </>
             )}
           </button>

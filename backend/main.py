@@ -8,10 +8,17 @@ import numpy as np
 
 app = FastAPI(title="CodeSpark API", version="1.0.0")
 
+@app.middleware("http")
+async def mark_demo(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Vitharn-Demo"] = "synthetic"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -129,7 +136,7 @@ class CodeRequest(BaseModel):
 
 @app.get("/")
 async def root():
-    return {"message": "CodeSpark API - Interactive Coding Playground"}
+    return {"message": "CodeSpark API - Interactive Coding Playground (synthetic demo)"}
 
 @app.get("/lessons")
 async def get_lessons():
@@ -166,7 +173,9 @@ async def run_code(request: CodeRequest):
     - Provide detailed feedback
     - Save execution history
     """
-    result = platform.execute_code(request.code, request.language)
+    if request.code != 'console.log("Hello World")' or request.language != "javascript":
+        raise HTTPException(status_code=422, detail="Only the built-in sample is supported; code is never executed")
+    result = {"success": True, "output": "Hello World (sample output)", "execution_time": 0, "memory_used": 0}
     
     return {
         "success": result["success"],
@@ -217,4 +226,4 @@ async def get_leaderboard():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8016)
+    uvicorn.run(app, host="127.0.0.1", port=8016)
