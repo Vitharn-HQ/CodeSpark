@@ -62,8 +62,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0a0f] via-[#0d1117] to-[#0a0a0f]">
       <div className="demo-notice" role="status" aria-live="polite"><strong>Local demo · synthetic data.</strong> Sample lessons and simulated code results. No arbitrary code execution or real AI tutor.</div>
-      {apiError && <div className="demo-notice" role="alert">Local API unavailable or request failed. Start the documented backend and retry. <button type="button" onClick={() => window.location.reload()}>Retry</button>
-          {sampleRun && <p role="status">Simulated output: {String(sampleRun)}</p>}</div>}
+      {apiError && <div className="demo-notice" role="alert">Local API unavailable or request failed. Start the documented backend and retry. <button type="button" onClick={() => window.location.reload()}>Retry</button></div>}
       {/* Header */}
       <motion.header
         initial={{ y: -100, opacity: 0 }}
@@ -152,6 +151,7 @@ function App() {
               </>
             )}
           </button>
+          {sampleRun && <p role="status" className="mt-4 rounded-lg p-3 bg-white/5 break-words">Simulated output: {String(sampleRun)}</p>}
         </motion.div>
 
         {/* Lessons */}
